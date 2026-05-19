@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>생성형 AI 활용능력 평가</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --purple: #534AB7;
+    --purple-light: #EEEDFE;
+    --purple-mid: #AFA9EC;
+    --purple-dark: #3C3489;
+    --green: #3B6D11;
+    --green-light: #EAF3DE;
+    --red: #A32D2D;
+    --red-light: #FCEBEB;
+    --text: #1a1a2e;
+    --text-muted: #6b6b8a;
+    --bg: #f7f6ff;
+    --surface: #ffffff;
+    --border: rgba(83,74,183,0.15);
+    --border-hover: rgba(83,74,183,0.35);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* === HEADER === */
+  .site-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--purple);
+    text-decoration: none;
+  }
+  .logo-icon {
+    width: 32px; height: 32px;
+    background: var(--purple);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff;
+    font-size: 16px;
+  }
+  .header-badge {
+    font-size: 12px;
+    background: var(--purple-light);
+    color: var(--purple-dark);
+    padding: 4px 10px;
+    border-radius: 99px;
+    font-weight: 500;
+  }
+
+  /* === HERO === */
+  .hero {
+    background: linear-gradient(135deg, #534AB7 0%, #3C3489 60%, #26215C 100%);
+    color: white;
+    padding: 4rem 2rem 3rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -60px; left: -60px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+  }
+  .hero-tag {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 99px;
+    font-size: 12px;
+    padding: 4px 14px;
+    margin-bottom: 1.25rem;
+    letter-spacing: 0.05em;
+    font-weight: 500;
+  }
+  .hero h1 {
+    font-size: clamp(22px, 5vw, 36px);
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 0.75rem;
+  }
+  .hero p {
+    font-size: 15px;
+    opacity: 0.75;
+    max-width: 480px;
+    margin: 0 auto 2rem;
+    line-height: 1.7;
+  }
+  .hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+  .hero-stat {
+    text-align: center;
+  }
+  .hero-stat .num {
+    font-size: 28px;
+    font-weight: 700;
+    font-family: 'DM Mono', monospace;
+  }
+  .hero-stat .lbl {
+    font-size: 12px;
+    opacity: 0.65;
+    margin-top: 2px;
+  }
+
+  /* === MAIN LAYOUT === */
+  .main {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  /* === PROGRESS === */
+  .progress-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .progress-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .progress-title { font-size: 13px; font-weight: 500; color: var(--text-muted); }
+  .progress-count { font-size: 13px; font-weight: 700; color: var(--purple); font-family: 'DM Mono', monospace; }
+  .progress-bar-bg {
+    background: var(--purple-light);
+    border-radius: 99px;
+    height: 8px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    background: linear-gradient(90deg, var(--purple-mid), var(--purple));
+    height: 8px;
+    border-radius: 99px;
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+  }
+  .progress-dots {
+    display: flex;
+    gap: 5px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .p-dot {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--purple-light);
+    border: 1.5px solid transparent;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--purple-mid);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .p-dot.active { background: var(--purple); color: #fff; border-color: var(--purple-dark); }
+  .p-dot.correct { background: var(--green-light); color: var(--green); border-color: #639922; }
+  .p-dot.wrong { background: var(--red-light); color: var(--red); border-color: #E24B4A; }
+
+  /* === QUESTION CARD === */
+  .q-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 1.25rem;
+    animation: fadeUp 0.3s ease;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .q-num-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--purple-light);
+    color: var(--purple-dark);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 99px;
+    margin-bottom: 14px;
+    letter-spacing: 0.04em;
+    font-family: 'DM Mono', monospace;
+  }
+  .q-text {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.6;
+    color: var(--text);
+    margin-bottom: 1.5rem;
+  }
+
+  /* === OPTIONS === */
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--surface);
+    text-align: left;
+    width: 100%;
+    font-family: 'Noto Sans KR', sans-serif;
+  }
+  .opt:hover:not(:disabled) {
+    border-color: var(--purple-mid);
+    background: var(--purple-light);
+  }
+  .opt .num {
+    min-width: 28px; height: 28px;
+    border-radius: 50%;
+    background: #f0f0f8;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    font-family: 'DM Mono', monospace;
+  }
+  .opt .txt { font-size: 14px; color: var(--text); line-height: 1.6; padding-top: 4px; }
+
+  .opt.selected { border-color: var(--purple); background: var(--purple-light); }
+  .opt.selected .num { background: var(--purple); color: #fff; }
+
+  .opt.correct { border-color: #3B6D11; background: var(--green-light); }
+  .opt.correct .num { background: #3B6D11; color: #fff; }
+
+  .opt.wrong { border-color: #A32D2D; background: var(--red-light); }
+  .opt.wrong .num { background: #A32D2D; color: #fff; }
+
+  .opt:disabled { cursor: default; }
+
+  /* === EXPLANATION === */
+  .explain {
+    margin-top: 1rem;
+    padding: 14px 16px;
+    background: #f7f6ff;
+    border-left: 3px solid var(--purple);
+    border-radius: 0 8px 8px 0;
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.7;
+    display: none;
+  }
+  .explain.show { display: block; animation: fadeUp 0.3s ease; }
+  .explain strong { color: var(--purple-dark); font-weight: 700; display: block; margin-bottom: 4px; font-size: 13px; }
+
+  /* === NAV === */
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .btn {
+    padding: 10px 22px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Noto Sans KR', sans-serif;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+  }
+  .btn:hover:not(:disabled) { border-color: var(--purple-mid); background: var(--purple-light); }
+  .btn.primary {
+    background: var(--purple);
+    color: #fff;
+    border-color: var(--purple);
+  }
+  .btn.primary:hover:not(:disabled) { background: var(--purple-dark); border-color: var(--purple-dark); }
+  .btn:disabled { opacity: 0.3; cursor: default; }
+  .answered-count { font-size: 12px; color: var(--text-muted); font-family: 'DM Mono', monospace; }
+
+  /* === SCORE SCREEN === */
+  .score-wrap { animation: fadeUp 0.4s ease; }
+  .score-hero {
+    background: linear-gradient(135deg, #534AB7, #3C3489);
+    border-radius: 16px;
+    padding: 2.5rem 2rem;
+    text-align: center;
+    color: #fff;
+    margin-bottom: 1.25rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .score-hero::before {
+    content:''; position:absolute; top:-40px; right:-40px;
+    width:150px; height:150px; border-radius:50%;
+    background:rgba(255,255,255,0.06);
+  }
+  .score-ring {
+    width: 100px; height: 100px;
+    border-radius: 50%;
+    border: 5px solid rgba(255,255,255,0.3);
+    border-top-color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1rem;
+    flex-direction: column;
+  }
+  .score-num { font-size: 30px; font-weight: 700; font-family: 'DM Mono', monospace; }
+  .score-denom { font-size: 13px; opacity: 0.7; }
+  .score-pct { font-size: 36px; font-weight: 700; font-family: 'DM Mono', monospace; }
+  .score-msg { font-size: 15px; opacity: 0.85; margin-top: 6px; }
+
+  .score-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 1.25rem;
+  }
+  .score-cell {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem;
+    text-align: center;
+  }
+  .score-cell .val { font-size: 26px; font-weight: 700; font-family: 'DM Mono', monospace; }
+  .score-cell .lbl { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+  .review-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .review-title { font-size: 14px; font-weight: 700; margin-bottom: 12px; color: var(--text); }
+  .r-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .r-item:last-child { border-bottom: none; }
+  .r-item:hover { color: var(--purple); }
+  .r-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .r-dot.ok { background: #3B6D11; }
+  .r-dot.ng { background: #E24B4A; }
+  .r-qnum { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text-muted); min-width: 40px; }
+  .r-qtxt { flex: 1; color: var(--text); }
+  .r-result { font-size: 12px; font-weight: 700; }
+  .r-result.ok { color: #3B6D11; }
+  .r-result.ng { color: #E24B4A; }
+
+  /* === FOOTER === */
+  .site-footer {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    text-align: center;
+    padding: 1.5rem;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2rem;
+  }
+
+  /* === RESPONSIVE === */
+  @media (max-width: 600px) {
+    .hero { padding: 3rem 1.5rem 2.5rem; }
+    .main { padding: 1.5rem 1rem 3rem; }
+    .q-card { padding: 1.25rem; }
+    .hero-stats { gap: 1.5rem; }
+    .score-grid { grid-template-columns: repeat(3, 1fr); }
+    .site-header { padding: 0.75rem 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <a class="logo" href="#">
+    <div class="logo-icon">🤖</div>
+    AI 평가 센터
+  </a>
+  <span class="header-badge">생성형 AI 활용능력</span>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">✦ 온라인 평가</div>
+  <h1>생성형 AI 활용능력 평가</h1>
+  <p>4지선다형 문제로 AI 기초 개념을 점검하고,<br>즉시 해설을 확인하세요.</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="num">10</div><div class="lbl">총 문항</div></div>
+    <div class="hero-stat"><div class="num">즉시</div><div class="lbl">채점</div></div>
+    <div class="hero-stat"><div class="num">100</div><div class="lbl">만점</div></div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<main class="main" id="main-area"></main>
+
+<footer class="site-footer">
+  © 2026 생성형 AI 활용능력 평가 · 교육용 자료
+</footer>
+
+<script>
+const questions = [
+  { q: "AI의 주요 특징으로 가장 적절한 것은?", opts: ["단순 계산만 수행한다", "자동화, 코딩 보조, 이미지 생성 등 다양한 작업을 수행한다", "반드시 사람의 명령 없이 독립적으로 행동한다", "인터넷 검색만 가능하다"], ans: 1, exp: "AI는 단순 계산을 넘어 업무 자동화, 코드 작성 보조, 이미지 생성, 문서 요약, 데이터 분석 등 다양한 작업에 활용됩니다." },
+  { q: "딥러닝에 대한 설명으로 가장 적절한 것은?", opts: ["인간의 감정을 직접 복제하는 기술이다", "인공신경망을 기반으로 데이터를 학습하는 AI 기술이다", "컴퓨터 하드웨어를 조립하는 기술이다", "디지털 미디어 디자인만을 위한 기술이다"], ans: 1, exp: "딥러닝은 인공신경망을 여러 층으로 구성하여 데이터의 패턴을 학습하는 AI 기술입니다. 이미지 인식, 음성 인식, 자연어 처리 등에 활용됩니다." },
+  { q: "AI가 활용되는 주요 분야로 적절하지 않은 것은?", opts: ["의료", "금융", "교육", "수작업만 가능한 전통 공예 분야"], ans: 3, exp: "AI는 의료, 금융, 교육, 항공, 제조 등 다양한 분야에서 활용됩니다. 보기 중 AI 주요 활용 분야로 가장 부적절한 것은 수작업만 가능한 전통 공예 분야입니다." },
+  { q: "AI 시스템에서 '설명 가능성'이 중요한 이유는?", opts: ["AI의 처리 속도를 무조건 높이기 위해", "AI가 스스로 프로그램을 삭제하게 하기 위해", "결과에 대한 이해와 신뢰를 높이기 위해", "AI가 인터넷 연결 없이 작동하게 하기 위해"], ans: 2, exp: "설명 가능성은 AI가 어떤 근거로 결과를 도출했는지 사람이 이해할 수 있도록 하는 개념입니다. 이를 통해 사용자는 AI 결과를 더 신뢰하고 검토할 수 있습니다." },
+  { q: "인공지능 기술이 사회에 미칠 수 있는 부작용으로 적절한 것은?", opts: ["일자리 감소", "개인정보 유출 위험", "편향성 문제", "위의 모두"], ans: 3, exp: "AI 기술은 일자리 감소, 개인정보 유출, 데이터 편향으로 인한 불공정성 등 다양한 사회적 문제를 일으킬 수 있습니다." },
+  { q: "AI 모델에서 '과소적합'의 의미로 가장 적절한 것은?", opts: ["학습 데이터를 지나치게 외운 상태", "학습을 충분히 하지 못해 데이터의 특성을 제대로 학습하지 못한 상태", "데이터가 너무 많은 상태", "모델이 이미지를 생성하지 못하는 상태"], ans: 1, exp: "과소적합은 모델이 데이터의 패턴을 충분히 학습하지 못한 상태입니다. 학습 데이터와 새로운 데이터 모두에서 성능이 낮게 나타날 수 있습니다." },
+  { q: "인공지능 연구 역사에서 '튜링 테스트'의 목적은?", opts: ["컴퓨터의 저장 용량을 측정하기 위해", "기계가 인간과 비슷한 지능을 보이는지 평가하기 위해", "인터넷 속도를 측정하기 위해", "데이터베이스 성능을 비교하기 위해"], ans: 1, exp: "튜링 테스트는 기계가 사람과 구별하기 어려울 정도로 지능적인 대화를 할 수 있는지를 평가하기 위한 시험입니다." },
+  { q: "신경망에서 은닉층의 역할로 가장 적절한 것은?", opts: ["사용자가 직접 입력하는 화면을 제공한다", "입력층과 출력층 사이에서 중간 정보를 처리한다", "컴퓨터 전원을 관리한다", "결과를 종이에 출력한다"], ans: 1, exp: "은닉층은 입력층에서 받은 데이터를 처리하고 특징을 추출하여 출력층으로 전달하는 역할을 합니다." },
+  { q: "추천 시스템에서 주로 사용되는 기술은?", opts: ["협업 필터링", "수동 정렬", "무작위 선택", "파일 압축"], ans: 0, exp: "협업 필터링은 사용자들의 행동 패턴이나 선호도를 바탕으로 관심 있을 만한 항목을 추천하는 기술입니다." },
+  { q: "자율주행차 기술에서 AI가 주로 수행하는 역할로 적절한 것은?", opts: ["주변 환경 인식", "경로 계획", "위험 판단", "위의 모두"], ans: 3, exp: "자율주행차의 AI는 카메라와 센서 데이터를 분석해 주변 환경을 인식하고, 이동 경로를 계획하며, 위험 상황을 판단하는 역할을 합니다." }
+];
+
+const LABELS = ['①','②','③','④'];
+let cur = 0;
+let answers = Array(questions.length).fill(null);
+let submitted = Array(questions.length).fill(false);
+
+function render() {
+  const area = document.getElementById('main-area');
+  if (cur === questions.length) { renderScore(area); return; }
+  const q = questions[cur];
+  const done = submitted[cur];
+  const sel = answers[cur];
+  const pct = Math.round((cur / questions.length) * 100);
+  const answeredCount = answers.filter(a => a !== null).length;
+
+  const dotsHTML = questions.map((_, i) => {
+    let cls = '';
+    if (i === cur) cls = 'active';
+    else if (submitted[i]) cls = answers[i] === questions[i].ans ? 'correct' : 'wrong';
+    return `<div class="p-dot ${cls}" onclick="jumpTo(${i})" title="${i+1}번">${i+1}</div>`;
+  }).join('');
+
+  const optsHTML = q.opts.map((o, i) => {
+    let cls = '';
+    if (done) {
+      if (i === q.ans) cls = 'correct';
+      else if (i === sel && sel !== q.ans) cls = 'wrong';
+    } else if (sel === i) cls = 'selected';
+    return `<button class="opt ${cls}" onclick="selectOpt(${i})" ${done ? 'disabled' : ''}>
+      <span class="num">${LABELS[i]}</span>
+      <span class="txt">${o}</span>
+    </button>`;
+  }).join('');
+
+  area.innerHTML = `
+    <div class="progress-section">
+      <div class="progress-row">
+        <span class="progress-title">진행 상황</span>
+        <span class="progress-count">${cur + 1} / ${questions.length}</span>
+      </div>
+      <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+      <div class="progress-dots">${dotsHTML}</div>
+    </div>
+    <div class="q-card">
+      <div class="q-num-badge">문항 ${cur + 1} · ${10}점</div>
+      <div class="q-text">${q.q}</div>
+      <div class="options">${optsHTML}</div>
+      <div class="explain ${done ? 'show' : ''}">
+        <strong>✓ 정답: ${LABELS[q.ans]}</strong>${q.exp}
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="btn" onclick="goPrev()" ${cur === 0 ? 'disabled' : ''}>← 이전</button>
+      <span class="answered-count">${answeredCount} / ${questions.length} 완료</span>
+      ${cur < questions.length - 1
+        ? `<button class="btn primary" onclick="goNext()" ${!done ? 'disabled' : ''}>다음 →</button>`
+        : `<button class="btn primary" onclick="finish()" ${!done ? 'disabled' : ''}>결과 보기 →</button>`}
+    </div>
+  `;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function selectOpt(i) {
+  if (submitted[cur]) return;
+  answers[cur] = i;
+  submitted[cur] = true;
+  render();
+}
+
+function jumpTo(i) { cur = i; render(); }
+function goNext() { if (cur < questions.length - 1) { cur++; render(); } }
+function goPrev() { if (cur > 0) { cur--; render(); } }
+function finish() { cur = questions.length; render(); }
+
+function renderScore(area) {
+  const correct = questions.filter((q, i) => answers[i] === q.ans).length;
+  const pct = Math.round((correct / questions.length) * 100);
+  const msgs = [
+    [90, '🎉 탁월합니다! AI 개념을 완벽하게 이해하고 있어요.'],
+    [70, '👍 좋습니다! 몇 가지 개념을 다시 확인해 보세요.'],
+    [0,  '📚 AI 기초 개념을 차근차근 복습해 보면 좋겠어요!']
+  ];
+  const msg = msgs.find(([min]) => pct >= min)[1];
+
+  const reviewHTML = questions.map((q, i) => {
+    const ok = answers[i] === q.ans;
+    const short = q.q.length > 28 ? q.q.slice(0, 28) + '…' : q.q;
+    return `<div class="r-item" onclick="jumpToReview(${i})">
+      <span class="r-dot ${ok ? 'ok' : 'ng'}"></span>
+      <span class="r-qnum">Q${i+1}</span>
+      <span class="r-qtxt">${short}</span>
+      <span class="r-result ${ok ? 'ok' : 'ng'}">${ok ? '정답' : '오답'}</span>
+    </div>`;
+  }).join('');
+
+  area.innerHTML = `
+    <div class="score-wrap">
+      <div class="score-hero">
+        <div class="score-ring">
+          <span class="score-num">${correct}</span>
+          <span class="score-denom">/ ${questions.length}</span>
+        </div>
+        <div class="score-pct">${pct}점</div>
+        <div class="score-msg">${msg}</div>
+      </div>
+      <div class="score-grid">
+        <div class="score-cell">
+          <div class="val" style="color:#3B6D11">${correct}</div>
+          <div class="lbl">정답</div>
+        </div>
+        <div class="score-cell">
+          <div class="val" style="color:#A32D2D">${questions.length - correct}</div>
+          <div class="lbl">오답</div>
+        </div>
+        <div class="score-cell">
+          <div class="val" style="color:#534AB7">${pct}%</div>
+          <div class="lbl">정답률</div>
+        </div>
+      </div>
+      <div class="review-section">
+        <div class="review-title">문항별 결과 (클릭하면 해당 문항으로 이동)</div>
+        ${reviewHTML}
+      </div>
+      <button class="btn primary" style="width:100%;padding:14px;" onclick="restart()">처음부터 다시 풀기</button>
+    </div>
+  `;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function jumpToReview(i) { cur = i; render(); }
+function restart() {
+  cur = 0;
+  answers = Array(questions.length).fill(null);
+  submitted = Array(questions.length).fill(false);
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
